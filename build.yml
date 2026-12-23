@@ -1,0 +1,13 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o CadrePhoto.zip
+      - run: brew install xcodegen && xcodegen
+      - run: xcodebuild -project CadrePhoto.xcodeproj -scheme CadrePhoto -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - run: mkdir Payload && cp -r out/Build/Products/Release-iphoneos/CadrePhoto.app Payload/ && zip -qr CadrePhoto.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: {name: CadrePhoto-ipa, path: CadrePhoto.ipa}
